@@ -16,13 +16,30 @@ let checkSession = ()=>{
   if (curr_user && curr_user !== "") {
     document.getElementById("loginlogout").innerHTML = 
     '<span class="homepage_links">' + curr_user +'</span>' +
-    '<a class="homepage_links" onclick="logout()" href="/">Logout</a>'
+    '<a class="homepage_links" onclick="window.performLogout(event); return false;" href="/">Logout</a>'
   } else {
     document.getElementById("loginlogout").innerHTML = 
     '<a class="homepage_links" href="/login">Login</a>'+
     '<a class="homepage_links"  href="/register">Register</a>'
   }
  }
+</script>
+
+<script>
+window.performLogout = async function(event) {
+    if (event) event.preventDefault();
+    try {
+        const response = await fetch('/djangoapp/logout', {
+            method: 'GET',
+            credentials: 'same-origin'
+        });
+        if (!response.ok) throw new Error('Logout failed');
+        sessionStorage.removeItem('username');
+        window.location.href = '/';
+    } catch (error) {
+        alert('Logout failed. Please try again.');
+    }
+};
 </script>
 </head>
 <body onload="checkSession()">

@@ -1,1 +1,1 @@
-# coding-project-template
+# Cars Dealership - Full Stack Development Capstone Project
