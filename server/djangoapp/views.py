@@ -8,11 +8,20 @@
 # from django.contrib import messages
 # from datetime import datetime
 
-from django.http import JsonResponse
-from django.contrib.auth import login, authenticate
-import logging
 import json
+import logging
+from urllib.parse import quote
+
+from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth.models import User
+from django.db import IntegrityError
+from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
+from requests.exceptions import RequestException
+
+from .models import CarModel
+from .restapis import analyze_review_sentiments, get_request, post_review
+
 # from .populate import initiate
 
 
@@ -64,14 +73,6 @@ def login_user(request):
 # def add_review(request):
 # ...
 
-from django.contrib.auth import logout
-from django.contrib.auth.models import User
-from django.db import IntegrityError
-from .models import CarModel
-from .restapis import get_request, post_review, analyze_review_sentiments
-from urllib.parse import quote
-from requests.exceptions import RequestException
-
 
 def logout_request(request):
     logout(request)
@@ -89,7 +90,8 @@ def registration(request):
         password = data.get("password", "")
 
         if not username or not password:
-            return JsonResponse({"status": 400, "message": "Missing credentials"})
+            return JsonResponse(
+                {"status": 400, "message": "Missing credentials"})
 
         user = User.objects.create_user(
             username=username,
@@ -106,7 +108,8 @@ def registration(request):
         })
 
     except IntegrityError:
-        return JsonResponse({"status": 400, "message": "Username already exists"})
+        return JsonResponse(
+            {"status": 400, "message": "Username already exists"})
     except (ValueError, TypeError):
         return JsonResponse({"status": 400, "message": "Invalid data"})
 

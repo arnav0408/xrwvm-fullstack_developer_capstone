@@ -22,7 +22,8 @@ def get_request(endpoint, **kwargs):
 
 
 def analyze_review_sentiments(text):
-    url = sentiment_analyzer_url.rstrip('/') + '/analyze/' + quote(text, safe='')
+    url = sentiment_analyzer_url.rstrip(
+        '/') + '/analyze/' + quote(text, safe='')
     response = requests.get(url, timeout=30)
     response.raise_for_status()
     return response.json()
